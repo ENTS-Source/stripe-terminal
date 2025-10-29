@@ -19,6 +19,8 @@ type config struct {
 	RebillApiKey    string `envconfig:"rebill_api_key"`
 	StripeSecretKey string `envconfig:"stripe_secret_key"`
 	StripeReaderID  string `envconfig:"stripe_reader_id"`
+	MetadataKey     string `envconfig:"metadata_key" default:"ents_terminal"`
+	MetadataValue   string `envconfig:"metadata_value" default:"true"`
 }
 
 var c config
@@ -72,6 +74,10 @@ func handleDonationRequest(w http.ResponseWriter, r *http.Request) {
 			"interac_present",
 		}),
 		CaptureMethod: stripe.String("automatic"),
+		Metadata: map[string]string{
+			c.MetadataKey: c.MetadataValue,
+			"route":       "donation",
+		},
 	})
 	if err != nil {
 		log.Println(err)
